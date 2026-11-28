@@ -11,7 +11,7 @@ export class MediaViewer{
         this.loadVersion = 0;
     }
 
-    async displayMedia( media, language) {
+    async displayMedia( media) {
         const version = ++this.loadVersion;
         this.arViewer.disable();
         switch (media.type) {
@@ -19,7 +19,7 @@ export class MediaViewer{
                 this.viewer.replaceChildren(this.modelViewer.renderer.domElement);
                 this.modelViewer.resize();
 
-                await this.modelViewer.showScene(media.path, language);
+                await this.modelViewer.showScene(media.path);
                 if (version !== this.loadVersion) return;
                 this.arViewer.setModel(media.path);
                 break;

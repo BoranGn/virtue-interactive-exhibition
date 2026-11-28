@@ -110,7 +110,6 @@
     min-height: 0;
     width: 100%;
 
-    background: var(--color-viewer-background);
     border: 1px solid #344252;
     border-radius: 12px;
     overflow: hidden;

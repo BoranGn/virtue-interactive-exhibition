@@ -26,7 +26,7 @@ export const fasnachtInstruments = [
 
         audio:{
             type: "SOURCE:AUDIO",
-            path: "/audios/piccolo-solo.m4a",
+            path: "/audios/piccolo-solo.mp3",
 
         },
         translations: {

@@ -47,7 +47,7 @@ export class FasnachtCharacterQuiz {
         this.mediaViewer = mediaViewer;
         this.languageSelect = document.getElementById("language-select");
 
-        this.quizContainer = document.getElementById("larven-quiz");
+        this.quizContainer = document.getElementById("mask-quiz");
         this.quizTitle = document.getElementById("quiz-title");
         this.quizInstructions = document.getElementById("quiz-instructions");
         this.quizVerse = document.getElementById("quiz-verse");
@@ -232,7 +232,7 @@ export class FasnachtCharacterQuiz {
         this.viewerHint.hidden = false;
 
         try {
-            await this.mediaViewer.displayMedia(character, language);
+            await this.mediaViewer.displayMedia(character);
         } catch (error) {
             console.error("Could not display mask:", error);
         }

@@ -2,20 +2,22 @@
  * Manages the interactive Fasnacht music station.
  *
  * Responsibilities:
- * - Present Clique- and Guggenmusik.
- * - Provide audio samples of both music styles.
- * - Allow users to select different Fasnacht instruments.
- * - Allow users to listen to those instruments.
+ * - Present traditional Fasnacht instruments.
+ * - Provide audio samples of these instruments.
+ * - Manage audio playback.
  * - Display the selected instrument in the 3D/AR viewer.
  */
 
-
+import {fasnachtMusicStyles} from "../../data/FasnachtMusicStyles";
 import {fasnachtInstruments} from "../../data/FasnachtInstruments.js";
 
 const musicTexts = {
     de: {
         title: "D’Kläng vo de Fasnacht",
-        instructions: "Entdecke die Instrumente der traditionellen Basler Cliquenmusik.",
+        instructions: "Entdecke die Musik der Basler Fasnacht.",
+        musicStyles: "Musikstile entdecken",
+        instruments: "Instrumente der Cliquenmusik",
+        audioSample:"Hörbeispiel",
         listen: "Anhören",
         viewInstrument: "Instrument ansehen",
         previous: "← Zurück",
@@ -25,7 +27,10 @@ const musicTexts = {
     },
     en: {
         title: "Sounds of Fasnacht",
-        instructions: "Discover the instruments of traditional Basel clique music.",
+        instructions: "Discover the music of Basler Fasnacht.",
+        musicStyles: "Discover music styles",
+        instruments: "Instruments of traditional clique music",
+        audioSample: "Audio sample",
         listen: "Listen",
         viewInstrument: "View instrument",
         previous: "← Back",
@@ -44,6 +49,18 @@ export class MusicStation {
         this.musicTitle = document.getElementById("music-title");
         this.musicInstructions = document.getElementById("music-instructions");
 
+
+        this.musicStylesTitle = document.getElementById("music-styles-title");
+        this.musicInstrumentsTitle = document.getElementById("music-instruments-title");
+
+        this.cliqueTitle = document.getElementById("clique-title");
+        this.cliqueDescription = document.getElementById("clique-description");
+        this.cliqueListenButton = document.getElementById("clique-listen-button");
+
+        this.guggenTitle = document.getElementById("guggen-title");
+        this.guggenDescription = document.getElementById("guggen-description");
+        this.guggenListenButton = document.getElementById("guggen-listen-button");
+
         this.piccoloTitle = document.getElementById("piccolo-title");
         this.piccoloDescription = document.getElementById("piccolo-description");
         this.piccoloListenButton = document.getElementById("piccolo-listen-button");
@@ -55,34 +72,42 @@ export class MusicStation {
         this.drumViewButton = document.getElementById("drum-view-button");
 
         this.viewerSection = document.getElementById("exhibition-viewer");
-        this.viewerContainer = document.getElementById("viewer");
-        this.objectTitle = document.getElementById("object-title");
-        this.objectDescription = document.getElementById("object-description");
+        this.viewerContainer = document.getElementById("exhibition-media-container");
+        this.objectTitle = document.getElementById("exhibition-object-title");
+        this.objectDescription = document.getElementById("exhibition-object-description");
 
-        this.previousButton = document.getElementById("previous-button");
-        this.arButton = document.getElementById("open-ar-button");
+        this.previousButton = document.getElementById("exhibition-previous-button");
+        this.arButton = document.getElementById("exhibition-open-ar-button");
 
-        this.viewerHint = document.getElementById("viewer-hint");
+        this.viewerHint = document.getElementById("exhibition-viewer-hint");
         this.viewerHintText = document.querySelector(".viewer-hint-text");
-        this.viewerAudioButton = document.getElementById("next-button");
+        this.viewerAudioButton = document.getElementById("exhibition-next-button");
 
         this.currentIndex = 0;
         this.currentView = "music";
         this.isLoading = false;
 
         this.audioPlayer = new Audio();
-        this.currentAudioIndex = null;
+        this.currentAudioId = null;
 
         this.languageSelect.addEventListener("change", () => {
             this.updateLanguage();
         });
 
+        this.cliqueListenButton.addEventListener("click", () => {
+            void this.toggleAudio(fasnachtMusicStyles[0]);
+        });
+
+        this.guggenListenButton.addEventListener("click", () => {
+            void this.toggleAudio(fasnachtMusicStyles[1]);
+        });
+
         this.piccoloListenButton.addEventListener("click", () => {
-            void this.toggleAudio(1);
+            void this.toggleAudio(fasnachtInstruments[1]);
         });
 
         this.drumListenButton.addEventListener("click", () => {
-            void this.toggleAudio(0);
+            void this.toggleAudio(fasnachtInstruments[0]);
         });
 
         this.piccoloViewButton.addEventListener("click", () => {
@@ -94,7 +119,7 @@ export class MusicStation {
         });
 
         this.viewerAudioButton.addEventListener("click", () => {
-            void this.toggleAudio(this.currentIndex);
+            void this.toggleAudio(fasnachtInstruments[this.currentIndex]);
         });
 
         this.previousButton.addEventListener("click", () => {
@@ -102,7 +127,7 @@ export class MusicStation {
         });
 
 
-        this.objectDescription.addEventListener("click", () => {
+        this.objectDescription.addEventListener("pointerup", () => {
             this.showDescription();
         });
 
@@ -135,11 +160,23 @@ export class MusicStation {
         const language = this.languageSelect.value;
         const texts = musicTexts[language];
 
+        const clique = fasnachtMusicStyles[0].translations[language];
+        const guggen = fasnachtMusicStyles[1].translations[language];
+
         const piccolo = fasnachtInstruments[1].translations[language];
         const drum = fasnachtInstruments[0].translations[language];
 
         this.musicTitle.textContent = texts.title;
         this.musicInstructions.textContent = texts.instructions;
+
+        this.musicStylesTitle.textContent = texts.musicStyles;
+        this.musicInstrumentsTitle.textContent = texts.instruments;
+
+        this.cliqueTitle.textContent = clique.name;
+        this.cliqueDescription.textContent = clique.description;
+
+        this.guggenTitle.textContent = guggen.name;
+        this.guggenDescription.textContent = guggen.description;
 
         this.piccoloTitle.textContent = piccolo.name;
         this.piccoloDescription.textContent = piccolo.description;
@@ -164,64 +201,73 @@ export class MusicStation {
         this.updateAudioButtons();
     }
 
-    async toggleAudio(index) {
-        const instrument = fasnachtInstruments[index];
+    async toggleAudio(item) {
 
-        if (!instrument.audio?.path) {
+        if (!item.audio?.path) {
             return;
         }
 
         if (
-            this.currentAudioIndex === index &&
+            this.currentAudioId === item.id &&
             !this.audioPlayer.paused
         ) {
             this.audioPlayer.pause();
             return;
         }
 
-        if (this.currentAudioIndex !== index) {
+        if (this.currentAudioId !== item.id) {
             this.audioPlayer.pause();
-            this.audioPlayer.src = instrument.audio.path;
-            this.currentAudioIndex = index;
+            this.audioPlayer.src = item.audio.path;
+            this.currentAudioId = item.id;
         }
 
         try {
             await this.audioPlayer.play();
         } catch (error) {
+            if (error.name === "AbortError") {
+                return;
+            }
+
             console.error("Could not play audio:", error);
-            this.stopAudio();
+
+            if (this.currentAudioId === item.id) {
+                this.stopAudio();
+            }
         }
     }
 
     updateAudioButtons() {
         const texts = musicTexts[this.languageSelect.value] ?? musicTexts.de;
 
-        const piccoloPlaying =
-            this.currentAudioIndex === 1 &&
-            !this.audioPlayer.paused;
+        const isPlaying = (item) => {
+            return this.currentAudioId === item.id &&
+                !this.audioPlayer.paused;
+        };
+        this.cliqueListenButton.textContent =
+            isPlaying(fasnachtMusicStyles[0])
+                ? texts.pause : texts.audioSample;
 
-        const drumPlaying =
-            this.currentAudioIndex === 0 &&
-            !this.audioPlayer.paused;
+        this.guggenListenButton.textContent =
+            isPlaying(fasnachtMusicStyles[1])
+                ? texts.pause : texts.audioSample;
 
         this.piccoloListenButton.textContent =
-            piccoloPlaying ? texts.pause : texts.listen;
+            isPlaying(fasnachtInstruments[1])
+                ? texts.pause : texts.listen;
 
         this.drumListenButton.textContent =
-            drumPlaying ? texts.pause : texts.listen;
-
-        const viewerAudioPlaying =
-            this.currentAudioIndex === this.currentIndex &&
-            !this.audioPlayer.paused;
+            isPlaying(fasnachtInstruments[0])
+                ? texts.pause : texts.listen;
 
         this.viewerAudioButton.textContent =
-            viewerAudioPlaying ? texts.pause : texts.listen;
+            isPlaying(fasnachtInstruments[this.currentIndex])
+                ? texts.pause : texts.listen;
     }
 
     stopAudio() {
         this.audioPlayer.pause();
         this.audioPlayer.currentTime = 0;
-        this.currentAudioIndex = null;
+        this.currentAudioId = null;
 
         this.updateAudioButtons();
     }
@@ -232,11 +278,10 @@ export class MusicStation {
         }
 
         const instrument = fasnachtInstruments[index];
-        const language = this.languageSelect.value;
 
         this.isLoading = true;
 
-        if (this.currentAudioIndex !== index) {
+        if (this.currentAudioId !== instrument.id) {
             this.stopAudio();
         }
 
@@ -254,7 +299,7 @@ export class MusicStation {
 
 
         try {
-            await this.mediaViewer.displayMedia(instrument, language);
+            await this.mediaViewer.displayMedia(instrument);
         } catch (error) {
             console.error("Could not display instrument:", error);
         } finally {

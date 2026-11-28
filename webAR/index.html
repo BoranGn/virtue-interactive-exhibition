@@ -12,13 +12,15 @@
 
 <!-- Application header -->
 <header class="app-header">
-
     <div class="branding-group">
-        <img
-                src="/assets/waggis.png"
-                alt="Waggislarve"
-                class="header-waggis"
-        >
+
+        <a href="./">
+            <img
+                    src="/assets/waggis.png"
+                    alt="Waggislarve"
+                    class="header-waggis"
+            >
+        </a>
 
         <div class="branding">
             <h1>VirtuLearn</h1>
@@ -95,46 +97,80 @@
 
             <p id="music-instructions"></p>
 
-            <div id="music-instruments" class="music-grid">
+            <section class="music-section">
 
-                <div class="music-card">
+                <h3 id="music-styles-title" class="music-section-title"></h3>
 
-                    <h3 id="piccolo-title"></h3>
+                <div id="music-styles" class="music-grid">
 
-                    <p id="piccolo-description"></p>
+                    <div class="music-card">
 
-                    <button
-                            id="piccolo-listen-button"
-                            type="button">
+                        <h4 id="clique-title"></h4>
 
-                    </button>
+                        <p id="clique-description"></p>
 
-                    <button id="piccolo-view-button"
-                            type="button">
+                        <button id="clique-listen-button" type="button"></button>
 
-                    </button>
+                    </div>
 
-                </div>
+                    <div class="music-card">
 
-                <div class="music-card">
+                        <h4 id="guggen-title"></h4>
 
-                    <h3 id="drum-title"></h3>
+                        <p id="guggen-description"></p>
 
-                    <p id="drum-description"></p>
+                        <button id="guggen-listen-button" type="button"></button>
 
-                    <button
-                            id="drum-listen-button"
-                            type="button">
-                    </button>
-
-                    <button
-                            id="drum-view-button"
-                            type="button">
-                    </button>
+                    </div>
 
                 </div>
 
-            </div>
+            </section>
+
+            <!-- Music styles -->
+            <section class="music-section">
+
+                <h3 id="music-instruments-title" class="music-section-title"></h3>
+
+
+                <div id="music-instruments" class="music-grid">
+
+                    <div class="music-card">
+
+                        <h4 id="piccolo-title"></h4>
+
+                        <p id="piccolo-description"></p>
+
+                        <div class="music-card-actions">
+
+                            <button id="piccolo-listen-button" type="button"></button>
+
+                            <button id="piccolo-view-button" type="button"></button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="music-card">
+
+                        <h4 id="drum-title"></h4>
+
+                        <p id="drum-description"></p>
+
+                        <div class="music-card-actions">
+
+                            <button id="drum-listen-button" type="button"></button>
+
+                            <button id="drum-view-button" type="button"></button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
 
         </article>
 
@@ -160,7 +196,7 @@
 
 
                 <div
-                        id="viewer-hint"
+                        id="exhibition-viewer-hint"
                         class="viewer-hint">
 
                     <div class="viewer-hint-glow"></div>
@@ -234,11 +270,11 @@
                 </button>
 
                 <button
-                        id="open-ar-button-explore"
+                        id="explore-open-ar-button"
                         type="button">
                 </button>
 
-                <button id="next-button-explore"
+                <button id="explore-next-button"
                         type="button">
                 </button>
 
@@ -254,7 +290,7 @@
         id="exhibition-ar-model"
         class="ar-model"
         ar
-        ar-modes="scene-viewer quick-look "
+        ar-modes="webxr scene-viewer quick-look "
         alt="3D model in augmented reality">
 </model-viewer>
 
@@ -262,7 +298,7 @@
         id="explore-ar-model"
         class="ar-model"
         ar
-        ar-modes="scene-viewer quick-look "
+        ar-modes="webxr scene-viewer quick-look "
         alt="3D model from the collection in augmented reality">
 </model-viewer>
 

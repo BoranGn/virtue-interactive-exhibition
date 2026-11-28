@@ -4,7 +4,7 @@ export default defineConfig({
 
     server: {
         allowedHosts: [
-            'wilson-moisture-essentials-transit.trycloudflare.com'
+            'smoke-epinions-compliance-sim.trycloudflare.com'
         ],
         proxy: {
             "/api": {
