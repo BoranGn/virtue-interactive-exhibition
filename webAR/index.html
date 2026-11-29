@@ -220,6 +220,10 @@
 
                 <button id="exhibition-open-ar-button" type="button"></button>
 
+                <button id="exhibition-face-ar-button" type="button" hidden>
+                    Face AR
+                </button>
+
                 <button id="exhibition-next-button" type="button"></button>
 
             </div>
@@ -301,6 +305,34 @@
         ar-modes="webxr scene-viewer quick-look "
         alt="3D model from the collection in augmented reality">
 </model-viewer>
+
+<!-- MindAR face tracking viewer -->
+<section id="face-ar-viewer" class="fullscreen-viewer" hidden>
+
+    <div class="viewer-toolbar">
+        <h2 id="face-ar-title" class="viewer-title">
+            Larve anprobieren
+        </h2>
+        <button
+                id="face-ar-switch-camera-button"
+                type="button"
+                aria-label="Switch camera">
+            &#x21c4;
+        </button>
+
+    </div>
+
+    <div class="viewer-container">
+        <div id="face-ar-container"></div>
+    </div>
+
+    <div class="object-navigation">
+        <button id="face-ar-close-button" type="button">
+            ← Zurück
+        </button>
+    </div>
+
+</section>
 
 <!-- Scripts -->
 <script src="/ogv/ogv.js"></script>

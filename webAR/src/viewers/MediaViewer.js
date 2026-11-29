@@ -38,4 +38,11 @@ export class MediaViewer{
                 throw new Error(`Unsupported media type: ${media.type}`);
         }
     }
+    pause() {
+        this.modelViewer.stopAnimation();
+    }
+
+    resume() {
+        this.modelViewer.animate();
+    }
 }

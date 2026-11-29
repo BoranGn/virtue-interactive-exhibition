@@ -26,3 +26,9 @@ The integration with Three.js allows existing components, such as the GLB model-
 
 Furthermore, image-based tracking is particularly suitable for the physical exhibition environment, as printed reference images can be incorporated into the individual exhibition stations. This approach is intended to provide an alternative AR experience without requiring visitors to install additional applications or modify their system software.
 
+\subsection*{MindAR}
+To ensure compatibility between MindAR 1.2.5 and Three.js 0.183.2, a local dependency patch was introduced to replace the deprecated colour encoding API (sRGBEncoding and outputEncoding) with the current colour space API (SRGBColorSpace and outputColorSpace), without modifying MindAR’s underlying tracking algorithms.
+
+
+\subsection*{3D Model Optimisation for Mobile WebAR}
+High-resolution 3D scans contain detailed geometry and textures, which can lead to increased loading times, memory consumption, and rendering issues on mobile devices. To address these limitations, Blender is used to optimise the 3D models by reducing the polygon count through mesh decimation and lowering texture resolutions while preserving their visual appearance as much as possible. The optimised models are exported in the GLB format, targeting a file size of approximately 2–8 MB per model to improve rendering performance and stability across iOS and Android devices. The original high-resolution models are preserved separately.

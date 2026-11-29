@@ -8,3 +8,71 @@
     opacity: 0;
     pointer-events: none;
 }
+/* MindAR face tracking */
+#face-ar-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+#face-ar-close-button {
+    width: 100%;
+    background: var(--color-primary);
+    color: white;
+}
+#face-ar-viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+
+    padding: 4px;
+
+    background: var(--color-heading);
+}
+
+#face-ar-viewer .viewer-container {
+    border: none;
+    border-radius: 8px;
+}
+
+#face-ar-viewer .object-navigation {
+    padding-top: 4px;
+    border-top: none;
+}
+#face-ar-viewer .viewer-title {
+    margin: 0;
+    font-size: 22px;
+    padding: 8px 0;
+}
+
+@media (hover: hover) {
+    #face-ar-close-button:hover {
+        background: var(--color-primary-hover);
+    }
+}
+
+body:has(#face-ar-viewer:not([hidden])) {
+    overflow: hidden;
+}
+#face-ar-viewer .viewer-toolbar {
+    position: relative;
+}
+
+#face-ar-switch-camera-button {
+    position: absolute;
+    right: 0;
+
+    width: 44px;
+    height: 44px;
+    padding: 0;
+
+    background: var(--color-primary);
+    color: white;
+    font-size: 24px;
+    border-radius: 50%;
+}

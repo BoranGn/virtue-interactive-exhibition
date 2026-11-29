@@ -4,7 +4,7 @@ export default defineConfig({
 
     server: {
         allowedHosts: [
-            'smoke-epinions-compliance-sim.trycloudflare.com'
+            'footwear-connector-terry-diamond.trycloudflare.com'
         ],
         proxy: {
             "/api": {

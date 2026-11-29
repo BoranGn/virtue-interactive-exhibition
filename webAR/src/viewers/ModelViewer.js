@@ -58,13 +58,7 @@ export class ModelViewer{
         this.renderer.domElement.addEventListener("pointercancel", () => {
             pointerStart = null;
         });
-
-        this.renderer.setAnimationLoop(() => {
-            if (this.activeScene && this.renderer.domElement.isConnected) {
-                this.controls.update();
-                this.sceneManager.renderScene();
-            }
-        });
+        this.animate();
 
 
     }
@@ -150,6 +144,18 @@ export class ModelViewer{
         if (intersects.length > 0) {
             this.viewer.dispatchEvent(new CustomEvent("model-tap"));
         }
+    }
+    stopAnimation() {
+        this.renderer.setAnimationLoop(null);
+    }
+
+    animate() {
+        this.renderer.setAnimationLoop(() => {
+            if (this.activeScene && this.renderer.domElement.isConnected) {
+                this.controls.update();
+                this.sceneManager.renderScene();
+            }
+        });
     }
 
 }
