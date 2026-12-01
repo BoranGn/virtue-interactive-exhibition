@@ -1,15 +1,5 @@
-/**
- * Manages the interactive Fasnacht music station.
- *
- * Responsibilities:
- * - Present traditional Fasnacht instruments.
- * - Provide audio samples of these instruments.
- * - Manage audio playback.
- * - Display the selected instrument in the 3D/AR viewer.
- */
-
-import {fasnachtMusicStyles} from "../../data/FasnachtMusicStyles";
-import {fasnachtInstruments} from "../../data/FasnachtInstruments.js";
+import { fasnachtMusicStyles } from "../../data/FasnachtMusicStyles.js";
+import { fasnachtInstruments } from "../../data/FasnachtInstruments.js";
 
 const musicTexts = {
     de: {
@@ -21,7 +11,6 @@ const musicTexts = {
         listen: "Anhören",
         viewInstrument: "Instrument ansehen",
         previous: "← Zurück",
-        viewAR: "In AR ansehen",
         viewerHint: "Tippe auf das Instrument, um mehr zu erfahren.",
         pause: "Pause"
     },
@@ -34,15 +23,16 @@ const musicTexts = {
         listen: "Listen",
         viewInstrument: "View instrument",
         previous: "← Back",
-        viewAR: "View in AR",
         viewerHint: "Tap the instrument to learn more.",
         pause: "Pause"
     }
 };
 
 export class MusicStation {
-    constructor(mediaViewer) {
+    constructor(mediaViewer, arController) {
         this.mediaViewer = mediaViewer;
+        this.arController = arController;
+
         this.languageSelect = document.getElementById("language-select");
 
         this.musicContainer = document.getElementById("music-station");
@@ -77,7 +67,6 @@ export class MusicStation {
         this.objectDescription = document.getElementById("exhibition-object-description");
 
         this.previousButton = document.getElementById("exhibition-previous-button");
-        this.arButton = document.getElementById("exhibition-open-ar-button");
 
         this.viewerHint = document.getElementById("exhibition-viewer-hint");
         this.viewerHintText = document.querySelector(".viewer-hint-text");
@@ -188,7 +177,6 @@ export class MusicStation {
         this.drumViewButton.textContent = texts.viewInstrument;
 
         this.previousButton.textContent = texts.previous;
-        this.arButton.textContent = texts.viewAR;
 
         if (this.viewerHintText) {
             this.viewerHintText.textContent = texts.viewerHint;
@@ -277,6 +265,10 @@ export class MusicStation {
             return;
         }
 
+        if (!this.arController.clearObject()) {
+            return;
+        }
+
         const instrument = fasnachtInstruments[index];
 
         this.isLoading = true;
@@ -297,9 +289,28 @@ export class MusicStation {
 
         this.updateInstrumentInformation();
 
-
         try {
-            await this.mediaViewer.displayMedia(instrument);
+            const loaded = await this.mediaViewer.displayMedia(instrument);
+            if (!loaded) {
+                return;
+            }
+
+            if (this.currentView !== "viewer") {
+                return;
+            }
+
+            this.arController.setObject(
+                instrument,
+                {
+                    face: false,
+                    image: true,
+                    room: true
+                },
+                {
+                    mediaViewer: this.mediaViewer,
+                    viewerSection: this.viewerSection
+                }
+            );
         } catch (error) {
             console.error("Could not display instrument:", error);
         } finally {
@@ -326,6 +337,11 @@ export class MusicStation {
     }
 
     showMusicStation() {
+        if (!this.arController.clearObject()) {
+            return;
+        }
+        this.mediaViewer.clearModel();
+
         this.currentView = "music";
 
         this.viewerSection.hidden = true;
