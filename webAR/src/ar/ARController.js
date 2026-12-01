@@ -1,6 +1,7 @@
 import { NativeARViewer } from "./NativeARViewer.js";
 import { MindARFaceViewer } from "./MindARFaceViewer.js";
 import { MindARImageViewer } from "./MindARImageViewer.js";
+import {ARMenu} from "./ARMenu.js";
 
 export class ARController {
 
@@ -18,9 +19,6 @@ export class ARController {
 
         this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-        this.faceARButton = document.getElementById("exhibition-face-ar-button");
-        this.imageARButton = document.getElementById("exhibition-image-ar-button");
-        this.roomARButton = document.getElementById("exhibition-open-ar-button");
         this.nativeARViewer = new NativeARViewer("ar-model");
 
         this.faceARViewer = null;
@@ -40,22 +38,14 @@ export class ARController {
 
         this.faceARSwitchCameraButton = document.getElementById("face-ar-switch-camera-button");
 
+        this.arMenu = new ARMenu(this);
+
+
         this.bindEvents();
         this.updateAvailableModes();
     }
 
     bindEvents() {
-        this.faceARButton.addEventListener("click", () => {
-            void this.openAR("face");
-        });
-
-        this.imageARButton.addEventListener("click", () => {
-            void this.openAR("image");
-        });
-
-        this.roomARButton.addEventListener("click", () => {
-            void this.openAR("room");
-        });
 
         this.faceARCloseButton.addEventListener("click", () => {
             this.closeAR();
@@ -104,12 +94,15 @@ export class ARController {
     }
 
     updateAvailableModes() {
-        this.faceARButton.hidden = !this.isModeAvailable("face");
+        const availableModes = {
+            face: this.isModeAvailable("face"),
+            image: this.isModeAvailable("image"),
+            room: this.isModeAvailable("room")
+        };
 
-        this.imageARButton.hidden = !this.isModeAvailable("image");
-
-        this.roomARButton.hidden = !this.isModeAvailable("room");
+        this.arMenu.updateAvailableModes(availableModes);
     }
+
 
     getMindARViewer(mode) {
         switch (mode) {
@@ -178,7 +171,8 @@ export class ARController {
                 );
             } else {
                 await viewer.start(
-                    this.currentObject.path
+                    this.currentObject.path,
+                    this.currentObject.imageAR
                 );
             }
 

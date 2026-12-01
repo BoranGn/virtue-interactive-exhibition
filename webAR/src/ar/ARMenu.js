@@ -19,7 +19,8 @@ const arTexts = {
         room: "Place it in the room",
         close: "Close",
         back: "← Back",
-        faceTitle: "Discover the object",
+        faceTitle: "Try on mask",
+        imageTitle: "Discover the object",
         switchCamera: "Switch camera",
     }
 };
@@ -29,9 +30,11 @@ export class ARMenu {
         this.arController = arController;
 
         this.languageSelect = document.getElementById("languageSelect");
+
         this.menu = document.getElementById("ar-menu");
         this.menuTitle = document.getElementById("ar-menu-title");
         this.menuCloseButton = document.getElementById("ar-menu-close-button");
+
         this.exhibitionARButton = document.getElementById("exhibition-open-ar-button");
 
         this.faceButton = document.getElementById("ar-menu-face-button");
@@ -54,6 +57,83 @@ export class ARMenu {
         this.updateLanguage();
 
     }
+    bindEvents() {
+        this.exhibitionARButton.addEventListener("click", () => {
+            this.open();
+        });
+
+        this.menuCloseButton.addEventListener("click", () => {
+            this.close();
+        });
+
+        this.faceButton.addEventListener("click", () => {
+            this.selectMode("face");
+        });
+
+        this.imageButton.addEventListener("click", () => {
+            this.selectMode("image");
+        });
+
+        this.roomButton.addEventListener("click", () => {
+            this.selectMode("room");
+        });
+
+        this.languageSelect.addEventListener("change", () => {
+            this.updateLanguage();
+        });
+    }
+
+    open() {
+        if (!this.menu.open) {
+            this.menu.showModal();
+        }
+    }
+
+    close() {
+        this.menu.close();
+    }
+
+    selectMode(mode) {
+        this.close();
+        void this.arController.openAR(mode);
+    }
+
+    updateAvailableModes(availableModes) {
+        this.faceButton.hidden = !availableModes.face;
+        this.imageButton.hidden = !availableModes.image;
+        this.roomButton.hidden = !availableModes.room;
+
+        const hasAvailableModes = availableModes.face || availableModes.image || availableModes.room;
+
+        this.exhibitionARButton.hidden = !hasAvailableModes;
+
+        if (!hasAvailableModes) {
+            this.close();
+        }
+    }
+
+    updateLanguage() {
+        const language = this.languageSelect.value;
+        const texts = arTexts[language];
+
+        this.menuTitle.textContent = texts.title;
+        this.exhibitionARButton.textContent = texts.openAR;
+
+        this.faceLabel.textContent = texts.face;
+        this.imageLabel.textContent = texts.image;
+        this.roomLabel.textContent = texts.room;
+
+        this.menuCloseButton.setAttribute("aria-label", texts.close);
+
+        this.faceARTitle.textContent = texts.faceTitle;
+        this.imageARTitle.textContent = texts.imageTitle;
+
+        this.faceARCloseButton.textContent = texts.back;
+        this.imageARCloseButton.textContent = texts.back;
+
+        this.switchCameraButton.setAttribute("aria-label", texts.switchCamera);
+    }
+
 
 }
 
