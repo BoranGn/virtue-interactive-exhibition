@@ -1,5 +1,5 @@
 import {MediaViewer} from "./viewers/MediaViewer";
-import {ARViewer} from "./viewers/ar-viewers/ARViewer";
+import {NativeARViewer} from "./ar/NativeARViewer";
 
 import {WelcomePage} from "./ui/WelcomePage";
 import {FasnachtCharacterQuiz} from "./ui/stations/FasnachtCharacterQuiz.js";
@@ -29,7 +29,7 @@ switch (station) {
     case "masks": {
         exhibitionPage.hidden = false;
 
-        const exhibitionARViewer = new ARViewer(
+        const exhibitionARViewer = new NativeARViewer(
             "exhibition-ar-model",
             "exhibition-open-ar-button"
         );
@@ -46,7 +46,7 @@ switch (station) {
     case "archive": {
         explorePage.hidden = false;
 
-        const exploreARViewer = new ARViewer(
+        const exploreARViewer = new NativeARViewer(
             "explore-ar-model",
             "explore-open-ar-button"
         );
@@ -66,7 +66,7 @@ switch (station) {
         document.getElementById("mask-quiz").hidden = true;
         document.getElementById("music-station").hidden = false;
 
-        const exhibitionARViewer = new ARViewer(
+        const exhibitionARViewer = new NativeARViewer(
             "exhibition-ar-model",
             "exhibition-open-ar-button"
         );
