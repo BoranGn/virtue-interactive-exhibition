@@ -3,6 +3,11 @@ export const fasnachtInstruments = [
         id: "basel-drum",
         type: "SOURCE:MESH",
         path: "/models/basel-drum.glb",
+
+        imageAR: {
+            targetPath: "/assets/targets/instruments.mind",
+        },
+
         audio:{
             type: "SOURCE:AUDIO",
             path: "/audios/drum-solo.mp3"
@@ -23,6 +28,10 @@ export const fasnachtInstruments = [
         id: "piccolo",
         type: "SOURCE:MESH",
         path: "/models/piccolo.glb",
+
+        imageAR: {
+            targetPath: "/assets/targets/instruments.mind",
+        },
 
         audio:{
             type: "SOURCE:AUDIO",
