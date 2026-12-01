@@ -27,13 +27,13 @@ body {
     font-family: var(--font-primary);
 
     background: linear-gradient(
-            rgba(255, 255, 255, 0.42),
-            rgba(255, 255, 255, 0.42)
+            rgba(255, 255, 255, 0.60),
+            rgba(255, 255, 255, 0.60)
     ),
-    url("/assets/confetti-background.jpg");
+    url("/assets/räppli-background5.png");
 
     background-size: cover;
-    background-position: center;
+    background-position: top;
     background-attachment: fixed;
 
     color: var(--color-text);

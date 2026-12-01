@@ -9,7 +9,8 @@
     pointer-events: none;
 }
 /* MindAR face tracking */
-#face-ar-container {
+#face-ar-container,
+#image-ar-container{
     position: relative;
     width: 100%;
     height: 100%;
@@ -21,7 +22,8 @@
     background: var(--color-primary);
     color: white;
 }
-#face-ar-viewer {
+#face-ar-viewer,
+#image-ar-viewer {
     position: fixed;
     inset: 0;
     z-index: 2000;
