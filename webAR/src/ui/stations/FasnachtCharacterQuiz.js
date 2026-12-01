@@ -1,17 +1,5 @@
-/**
- * Manages the interactive Fasnacht mask quiz.
- *
- * Responsibilities:
- * - Display verses and possible answers.
- * - Validate the user's answers.
- * - Navigate between quiz questions.
- * - Display the corresponding Fasnacht mask in the 3D/AR viewer.
- * - Allow users to restart the quiz.
- */
-
-
 import { fasnachtCharacters } from "../../data/FasnachtCharacters.js";
-import { MindARFaceViewer } from "../../viewers/ar-viewers/MindARFaceViewer.js";
+
 
 const quizTexts = {
     de: {
@@ -19,39 +7,33 @@ const quizTexts = {
         instructions: "Lies den Vers und wähle die passende Fasnachtsfigur.",
         previous: "← Zurück",
         next: "Weiter →",
-        viewAR: "In AR ansehen",
         viewMask: "Larve ansehen",
         correct: "Richtig! Du hast die Fasnachtsfigur erkannt.",
         incorrect: "Leider falsch. Versuche es nochmals!",
         completed: "Quiz abgeschlossen!",
         restart: "Quiz wiederholen",
         viewerHint: "Schau dir die Larve genauer an …",
-        tryOnMask: "Larve anprobieren",
-        faceARTitle: "Larve anprobieren",
-        faceARError: "Face AR konnte nicht gestartet werden.",
     },
     en: {
         title: "Many Masks, Many Stories",
         instructions: "Read the verse and find out which Fasnacht character is being described.",
         previous: "← Back",
         next: "Next →",
-        viewAR: "View in AR",
         viewMask: "View mask",
         correct: "Correct! You recognised the Fasnacht character.",
         incorrect: "Not quite. Try again!",
         completed: "Quiz completed!",
         restart: "Restart quiz",
         viewerHint: "Take a closer look at the mask …",
-        tryOnMask: "Try on mask",
-        faceARTitle: "Try on mask",
-        faceARError: "Could not start face AR.",
 
     }
 };
 
 export class FasnachtCharacterQuiz {
-    constructor(mediaViewer) {
+    constructor(mediaViewer, arController) {
         this.mediaViewer = mediaViewer;
+        this.arController = arController;
+
         this.languageSelect = document.getElementById("language-select");
 
         this.quizContainer = document.getElementById("mask-quiz");
@@ -71,17 +53,6 @@ export class FasnachtCharacterQuiz {
 
         this.previousButton = document.getElementById("exhibition-previous-button");
         this.nextButton = document.getElementById("exhibition-next-button");
-        this.arButton = document.getElementById("exhibition-open-ar-button");
-
-        this.faceARButton = document.getElementById("exhibition-face-ar-button");
-        this.faceARSection = document.getElementById("face-ar-viewer");
-        this.faceARContainer = document.getElementById("face-ar-container");
-        this.faceARTitle = document.getElementById("face-ar-title");
-        this.faceARCloseButton = document.getElementById("face-ar-close-button");
-        this.faceARSwitchCameraButton = document.getElementById("face-ar-switch-camera-button");
-
-        this.faceARViewer = new MindARFaceViewer(this.faceARContainer);
-        this.isFaceARLoading = false;
 
         this.viewerHint = document.getElementById("exhibition-viewer-hint");
         this.viewerHintText = document.querySelector(".viewer-hint-text");
@@ -92,6 +63,8 @@ export class FasnachtCharacterQuiz {
 
         this.answerOptions = [...fasnachtCharacters].sort(() => Math.random() - 0.5);
         this.questions = [...fasnachtCharacters].sort(() => Math.random() - 0.5);
+
+
 
         this.languageSelect.addEventListener("change", () => {
             this.updateLanguage();
@@ -107,18 +80,6 @@ export class FasnachtCharacterQuiz {
 
         this.nextButton.addEventListener("click", () => {
             this.nextQuestion();
-        });
-
-        this.faceARButton.addEventListener("click", () => {
-            void this.openFaceAR();
-        });
-
-        this.faceARCloseButton.addEventListener("click", () => {
-            this.closeFaceAR();
-        });
-
-        this.faceARSwitchCameraButton.addEventListener("click", () => {
-            this.faceARViewer.switchCamera();
         });
 
         this.objectDescription.addEventListener("pointerup", () => {
@@ -155,10 +116,6 @@ export class FasnachtCharacterQuiz {
         this.quizPreviousButton.textContent = texts.previous;
         this.previousButton.textContent = texts.previous;
         this.nextButton.textContent = texts.next;
-        this.arButton.textContent = texts.viewAR;
-        this.faceARButton.textContent = texts.tryOnMask;
-        this.faceARTitle.textContent = texts.faceARTitle;
-        this.faceARCloseButton.textContent = texts.previous;
         this.viewerHintText.textContent = texts.viewerHint;
 
         if (this.currentView === "quiz") {
@@ -247,9 +204,11 @@ export class FasnachtCharacterQuiz {
     }
 
     async showMask() {
+        if (!this.arController.clearObject()) {
+            return;
+        }
         const character = this.questions[this.currentIndex];
         const language = this.languageSelect.value;
-        this.faceARButton.hidden = character.type !== "SOURCE:MESH";
 
         this.currentView = "viewer";
 
@@ -265,7 +224,28 @@ export class FasnachtCharacterQuiz {
         this.viewerHint.hidden = false;
 
         try {
-            await this.mediaViewer.displayMedia(character);
+            const loaded = await this.mediaViewer.displayMedia(character);
+            if (!loaded) {
+                return;
+            }
+
+            if (this.currentView !== "viewer" ||
+                this.questions[this.currentIndex] !== character) {
+                return;
+            }
+
+            this.arController.setObject(
+                character,
+                {
+                    face: true,
+                    image: true,
+                    room: true
+                },
+                {
+                    mediaViewer: this.mediaViewer,
+                    viewerSection: this.viewerSection
+                }
+            );
         } catch (error) {
             console.error("Could not display mask:", error);
         }
@@ -341,49 +321,4 @@ export class FasnachtCharacterQuiz {
         this.updateLanguage();
     }
 
-    async openFaceAR() {
-        if (this.isFaceARLoading) {
-            return;
-        }
-
-        const character = this.questions[this.currentIndex];
-        const texts = quizTexts[this.languageSelect.value];
-
-        if (character.type !== "SOURCE:MESH") {
-            return;
-        }
-
-        this.isFaceARLoading = true;
-        this.faceARCloseButton.disabled = true;
-
-        this.mediaViewer.pause();
-
-        this.viewerSection.hidden = true;
-        this.faceARSection.hidden = false;
-
-        try {
-            await this.faceARViewer.start(character.path);
-        } catch (error) {
-            console.error("Could not start face AR:", error);
-
-            this.closeFaceAR();
-
-            alert(texts.faceARError);
-        } finally {
-            this.isFaceARLoading = false;
-            this.faceARCloseButton.disabled = false;
-        }
-    }
-
-    closeFaceAR() {
-        try {
-            this.faceARViewer.stop();
-        } catch (error) {
-            console.error("Could not stop face AR:", error);
-        } finally {
-            this.faceARSection.hidden = true;
-            this.viewerSection.hidden = false;
-            this.mediaViewer.resume();
-        }
-    }
 }

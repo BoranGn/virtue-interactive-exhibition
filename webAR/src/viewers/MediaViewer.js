@@ -11,6 +11,9 @@ export class MediaViewer{
     }
 
     async displayMedia( media) {
+
+        this.clearModel();
+
         switch (media.type) {
             case "SOURCE:MESH":
 
@@ -22,10 +25,13 @@ export class MediaViewer{
 
                 this.modelViewer.resize();
 
-                await this.modelViewer.showScene(media.path);
+                const loaded = await this.modelViewer.showScene(media.path);
 
-                this.resumeModel();
-                break;
+                if(loaded){
+                    this.resumeModel();
+                }
+
+                return loaded;
 
             case "SOURCE:IMAGE":
                 showImage(this.viewer, media.path);
@@ -40,6 +46,7 @@ export class MediaViewer{
             default:
                 throw new Error(`Unsupported media type: ${media.type}`);
         }
+        return true;
     }
     pauseModel() {
         if (this.modelViewer !== null) {
@@ -50,6 +57,12 @@ export class MediaViewer{
     resumeModel() {
         if (this.modelViewer !== null) {
             this.modelViewer.animate();
+        }
+    }
+
+    clearModel() {
+        if (this.modelViewer !== null) {
+            this.modelViewer.disposeScene();
         }
     }
 }

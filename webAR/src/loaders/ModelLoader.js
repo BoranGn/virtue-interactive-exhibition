@@ -1,4 +1,4 @@
-import * as THREE from "three/addons";
+import * as THREE from "three/addons/loaders/GLTFLoader.js";
 
 const loader = new THREE.GLTFLoader();
 

@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import {loadModel} from "../loaders/ModelLoader";
-import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
-import {SceneManager} from "../SceneManager";
-import {createControls} from "../controls/Controls";
+import { loadModel } from "../loaders/ModelLoader";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { SceneManager } from "../SceneManager";
+import { createControls } from "../controls/Controls";
 
 export class ModelViewer{
     constructor(viewer){
@@ -11,8 +11,6 @@ export class ModelViewer{
         this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
         this.renderer.toneMappingExposure = 0.8;
         this.renderer.setSize(viewer.clientWidth || 1 , viewer.clientHeight || 1);
-        this.viewer.appendChild(this.renderer.domElement);
-
         this.activeScene = null;
         this.modelGroup = null;
 
@@ -21,16 +19,22 @@ export class ModelViewer{
         this.sceneManager = new SceneManager(this.renderer);
 
         const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
+        const roomEnvironment = new RoomEnvironment();
 
-        this.environmentMap = pmremGenerator.fromScene(
-            new RoomEnvironment()
-        ).texture;
+        this.environmentTarget = pmremGenerator.fromScene(roomEnvironment);
+        this.environmentMap = this.environmentTarget.texture;
 
+        roomEnvironment.dispose();
         pmremGenerator.dispose();
 
         this.raycaster = new THREE.Raycaster();
         this.pointer = new THREE.Vector2();
 
+        this.bindEvents()
+
+    }
+
+    bindEvents() {
         let pointerStart = null;
 
         this.renderer.domElement.addEventListener("pointerdown", (event) => {
@@ -58,8 +62,6 @@ export class ModelViewer{
         this.renderer.domElement.addEventListener("pointercancel", () => {
             pointerStart = null;
         });
-        this.animate();
-
 
     }
 
@@ -75,6 +77,11 @@ export class ModelViewer{
         this.sceneManager.setScene(scene, this.camera);
 
         const objectModel = await loadModel(path);
+
+        if (this.activeScene !== scene) {
+            this.disposeModel(objectModel);
+            return;
+        }
 
         const box = new THREE.Box3().setFromObject(objectModel);
         const center  = box.getCenter(new THREE.Vector3());
@@ -94,6 +101,8 @@ export class ModelViewer{
         this.controls.target.set(0, 0, 0);
         this.controls.update();
         this.controls.saveState();
+
+        return true;
     }
 
     fitCamera(box) {
@@ -116,7 +125,7 @@ export class ModelViewer{
         const width = this.viewer.clientWidth;
         const height = this.viewer.clientHeight;
 
-        if (height === 0) return;
+        if (width ===0 || height === 0) return;
 
         this.camera.aspect = width / height;
         this.camera.updateProjectionMatrix();
@@ -154,6 +163,46 @@ export class ModelViewer{
             if (this.activeScene && this.renderer.domElement.isConnected) {
                 this.controls.update();
                 this.sceneManager.renderScene();
+            }
+        });
+    }
+
+    disposeScene() {
+        this.stopAnimation();
+
+        if (this.modelGroup !== null) {
+            this.modelGroup.removeFromParent();
+            this.disposeModel(this.modelGroup);
+        }
+
+        this.modelGroup = null;
+        this.activeScene = null;
+        this.sceneManager.clearScene();
+    }
+    disposeModel(model) {
+        model.traverse((object) => {
+            if (!object.isMesh) {
+                return;
+            }
+
+            object.geometry.dispose();
+
+            let materials;
+
+            if (Array.isArray(object.material)) {
+                materials = object.material;
+            } else {
+                materials = [object.material];
+            }
+
+            for (const material of materials) {
+                for (const value of Object.values(material)) {
+                    if (value && value.isTexture && value !== this.environmentMap) {
+                        value.dispose();
+                    }
+                }
+
+                material.dispose();
             }
         });
     }
