@@ -11,19 +11,11 @@
     gap: 8px;
 }
 
-#explore-results .object-navigation button {
-    min-width: 0;
-    padding: 10px 6px;
-    font-size: 14px;
-}
 
 #explore-previous-button {
     grid-column: 1;
 }
 
-#explore-open-ar-button {
-    grid-column: 2;
-}
 
 #explore-next-button {
     grid-column: 3;

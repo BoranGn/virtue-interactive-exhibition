@@ -340,6 +340,7 @@ export class MusicStation {
         if (!this.arController.clearObject()) {
             return;
         }
+        this.stopAudio();
         this.mediaViewer.clearModel();
 
         this.currentView = "music";

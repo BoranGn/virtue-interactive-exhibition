@@ -6,7 +6,7 @@ export const fasnachtCharacters = [
         path: "/models/ueli.glb",
 
         imageAR: {
-            targetPath: "/assets/targets/fasnacht-characters.mind",
+            targetPath: "/targets/fasnacht-characters.mind",
         },
 
         translations: {
@@ -54,9 +54,11 @@ Try to catch them! It's not hard, I swear.`
         name: "Alti Dante",
         type: "SOURCE:MESH",
         path: "/models/ueli.glb",
+
         imageAR: {
-            targetPath: "/assets/targets/fasnacht-characters.mind",
+            targetPath: "/targets/fasnacht-characters.mind",
         },
+
         translations: {
             de: {
                 description: `Diese Fasnachtsfigur entstand Ende des 19. Jahrhunderts und ist bis heute sehr beliebt. Die alti Dante ist eine durchaus humoristisch gemeinte Imitation der gehobenen Basler Gesellschaft. Ihr Kostüm ist zweiteilig und besteht aus einem Rock und einer Jacke. Ihre Larve hat nicht selten eine spitze Nase, auf der eine Brille sitzt. Oft hat sie einen Kussmund und wirkt manchmal ein bisschen hochnäsig. Als Kopfbedeckung dient ihr immer ein reich mit Blumen verzierter Hut. Als Accessoires führt sie einen Schirm sowie ein Ridicule mit sich.`,
@@ -93,9 +95,11 @@ for when it comes to money, she never holds back!`
         name: "Ueli",
         type: "SOURCE:MESH",
         path: "/models/ueli.glb",
+
         imageAR: {
-            targetPath: "/assets/targets/fasnacht-characters.mind",
+            targetPath: "/targets/fasnacht-characters.mind",
         },
+
         translations: {
             de: {
                 description: `Im Mittelalter kannte man die sogenannten Hofnarren. Es ist gut möglich, dass man diese als Vorbild für den Ueli genommen hat. Dessen Kostüm ist in zwei unterschiedlichen Farben gehalten. Er trägt eine Art Kappe mit zwei Stoffhörnern, einen Kragen, dreiviertellange Hosen und eine Jacke. Alles davon ist farblich gegeneinander versetzt. Der Saum der Hosen, der Ärmel und der Jacke ist zackenförmig geschnitten. An den Zacken und an den Stoffhörnern sind kleine Schellen angenäht. So ist der Ueli immer schon von weitem hörbar. Das Auffälligste an ihm sind seine grosse Hakennase und sein breites Lachen. Am Vogel Gryff ist der Ueli ebenfalls im Einsatz. Dort rennt er mit einer Sammelbüchse durch die Strassen. Zudem gibt es auch einen Trommelmarsch namens «dr Ueli». Später ist dazu auch eine Melodie für Pfeifer entstanden`,
@@ -135,9 +139,11 @@ for only then can he play such pranks.`
             targetWidth: 1.4,
             offsetZ: -0.35
         },
+
         imageAR: {
-            targetPath: "/assets/targets/fasnacht-characters.mind",
+            targetPath: "/targets/fasnacht-characters.mind",
         },
+
         translations: {
             de: {
                 description: `Sein Kostüm erinnert an die Zeit des Biedermeiers und des Rokokos. Farblich ist es meist in hellblau oder altrosa gehalten. Die Larve vom Dummpeter hat feine, rosafarbene Bäckchen. Seine Augen blicken meist gen Himmel, er wirkt in seiner ganzen Ausstrahlung verträumt und vor sich hin schwebend. Vorne am Kostüm ist ein Jabot zu erkennen, und besonders sein spezielles Hütchen macht ihn einzigartig. Ein weiteres Merkmal ist seine kleine, gold farbene Trompete. Über den Dummpeter wird oft erzählt, dass er das «r» im Namen der Trompete (Dumpete, statt Drumpete) nicht sagen konnte, und so der Name Dummpeter entstanden sei.`,
@@ -181,8 +187,9 @@ he'd much rather daydream than be here.`
             targetWidth: 1.4,
             offsetZ: -0.35
         },
+
         imageAR: {
-            targetPath: "/assets/targets/fasnacht-characters.mind",
+            targetPath: "/targets/fasnacht-characters.mind",
         },
         translations: {
             de: {
@@ -223,8 +230,9 @@ he enjoys these wonderful Fasnacht days.`
             targetWidth: 1.4,
             offsetZ: -0.35
         },
+
         imageAR: {
-            targetPath: "/assets/targets/fasnacht-characters.mind",
+            targetPath: "/targets/fasnacht-characters.mind",
         },
         translations: {
             de: {

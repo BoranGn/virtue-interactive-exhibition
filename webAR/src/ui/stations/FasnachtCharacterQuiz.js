@@ -47,6 +47,7 @@ export class FasnachtCharacterQuiz {
 
         this.viewerSection = document.getElementById("exhibition-viewer");
         this.viewerContainer = document.getElementById("exhibition-media-container");
+
         this.objectTitle = document.getElementById("exhibition-object-title");
         this.objectCounter = document.getElementById("exhibition-object-counter");
         this.objectDescription = document.getElementById("exhibition-object-description");

@@ -4,7 +4,7 @@ export default defineConfig({
 
     server: {
         allowedHosts: [
-            'footwear-connector-terry-diamond.trycloudflare.com'
+            'girlfriend-starring-rec-members.trycloudflare.com'
         ],
         proxy: {
             "/api": {
@@ -18,5 +18,6 @@ export default defineConfig({
             }
         }
     }
+
 
 });

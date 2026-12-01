@@ -19,21 +19,18 @@ export class ARController {
 
         this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-        this.nativeARViewer = new NativeARViewer("ar-model");
+        this.nativeARViewer = new NativeARViewer(document.getElementById("ar-model"));
 
         this.faceARViewer = null;
         this.imageARViewer = null;
 
         this.faceARSection = document.getElementById("face-ar-viewer");
-
         this.imageARSection = document.getElementById("image-ar-viewer");
 
         this.faceARContainer = document.getElementById("face-ar-container");
-
         this.imageARContainer = document.getElementById("image-ar-container");
 
         this.faceARCloseButton = document.getElementById("face-ar-close-button");
-
         this.imageARCloseButton = document.getElementById("image-ar-close-button");
 
         this.faceARSwitchCameraButton = document.getElementById("face-ar-switch-camera-button");
@@ -159,7 +156,7 @@ export class ARController {
 
             closeButton.disabled = true;
 
-            this.context.mediaViewer.pause();
+            this.context.mediaViewer.pauseModel();
 
             this.context.viewerSection.hidden = true;
             section.hidden = false;
@@ -222,7 +219,7 @@ export class ARController {
             context.viewerSection.hidden = false;
             this.activeSession = null;
 
-            context.mediaViewer.resume();
+            context.mediaViewer.resumeModel();
         }
     }
 

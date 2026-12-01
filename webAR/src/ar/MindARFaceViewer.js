@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { MindARThree } from "mind-ar/dist/mindar-face-three.prod.js";
-import { loadModel } from "../loaders/ModelLoader.js";
+import { loadModel, disposeModel } from "../utils/ModelUtils.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 export class MindARFaceViewer {
@@ -8,14 +8,12 @@ export class MindARFaceViewer {
         this.container = container;
         this.mindar = null;
         this.model = null;
+        this.environmentTarget = null;
+
     }
 
     async start(modelPath, faceARSettings = {}) {
 
-        alert(
-            "Secure context: " + window.isSecureContext +
-            "\nMediaDevices: " + !!navigator.mediaDevices
-        );
         this.mindar = new MindARThree({
             container: this.container
         });
@@ -82,18 +80,34 @@ export class MindARFaceViewer {
             return;
         }
 
-        this.mindar.renderer.setAnimationLoop(null);
-        this.mindar.stop();
+        const { renderer, scene, video } = this.mindar;
 
-        this.mindar.scene.environment = null;
-        this.environmentTarget?.dispose();
-        this.environmentTarget = null;
 
-        this.mindar.renderer.dispose();
+        renderer.setAnimationLoop(null);
 
-        this.container.replaceChildren();
+        try {
+            if (video && video.srcObject) {
+                this.mindar.stop();
+            }
+        } finally {
+            if (this.model !== null) {
+                disposeModel(this.model, scene.environment);
+            }
 
-        this.mindar = null;
-        this.model = null;
+
+            scene.environment = null;
+
+            if (this.environmentTarget !== null) {
+                this.environmentTarget.dispose();
+            }
+
+            renderer.dispose();
+
+            this.container.replaceChildren();
+
+            this.environmentTarget = null;
+            this.mindar = null;
+            this.model = null;
+        }
     }
 }

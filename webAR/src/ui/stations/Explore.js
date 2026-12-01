@@ -10,10 +10,10 @@ const exploreTexts = {
         search: "Suchen",
         previous: "← Zurück",
         next: "Weiter →",
-        viewAR: "In AR ansehen",
         loading: "Lädt …",
         noResults: "Keine Ergebnisse gefunden.",
-        searchFailed: "Suche fehlgeschlagen."
+        searchFailed: "Suche fehlgeschlagen.",
+        mediaLoadFailed: "Das Objekt konnte nicht geladen werden."
     },
     en: {
         eyebrow: "DIGITAL COLLECTION",
@@ -24,10 +24,10 @@ const exploreTexts = {
         search: "Search",
         previous: "← Back",
         next: "Next →",
-        viewAR: "View in AR",
         loading: "Loading...",
         noResults: "No results found.",
-        searchFailed: "Search failed."
+        searchFailed: "Search failed.",
+        mediaLoadFailed: "The object could not be loaded."
     }
 };
 
@@ -49,7 +49,6 @@ export class Explore {
 
         this.previousButton = document.getElementById("explore-previous-button");
         this.nextButton = document.getElementById("explore-next-button");
-        this.arButton = document.getElementById("explore-open-ar-button");
 
         this.mediaItems = [];
         this.currentIndex = 0;
@@ -106,7 +105,6 @@ export class Explore {
             ? texts.loading
             : texts.next;
 
-        this.arButton.textContent = texts.viewAR;
     }
 
     async search() {
@@ -115,9 +113,16 @@ export class Explore {
         if (!searchText || this.isSearching || this.isLoading) {
             return;
         }
+        this.mediaViewer.clearModel();
+
+        this.mediaItems = [];
+        this.currentIndex = 0;
+        this.resultsContainer.hidden = true;
 
         this.isSearching = true;
         this.status = null;
+
+
         this.searchButton.disabled = true;
         this.previousButton.disabled = true;
         this.nextButton.disabled = true;
@@ -126,7 +131,6 @@ export class Explore {
 
         try {
             this.mediaItems = await searchMedia(searchText);
-            this.currentIndex = 0;
 
             if (this.mediaItems.length === 0) {
                 this.resultsContainer.hidden = true;
@@ -170,6 +174,8 @@ export class Explore {
 
     async displayObject() {
         this.isLoading = true;
+        this.status = null;
+
 
         this.previousButton.disabled = true;
         this.nextButton.disabled = true;
@@ -185,6 +191,7 @@ export class Explore {
 
         } catch (error) {
             console.error("Failed to load media:", error);
+            this.status = "mediaLoadFailed";
 
         } finally {
             this.isLoading = false;

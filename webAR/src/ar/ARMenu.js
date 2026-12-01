@@ -1,7 +1,7 @@
 const arTexts = {
     de: {
         openAR: "In AR entdecken",
-        title: "in AR entdecken",
+        title: "In AR entdecken",
         face: "Larve anprobieren",
         image: "Auf dem Ausstellungsbild entdecken",
         room: "Im Raum platzieren",
@@ -14,12 +14,12 @@ const arTexts = {
     en: {
         openAR: "Discover in AR",
         title: "Discover in AR",
-        face: "Try on mask",
-        image: "Discover on the exhibiton image",
-        room: "Place it in the room",
+        face: "Try on a mask",
+        image: "Discover on the exhibition image",
+        room: "Place in your surroundings",
         close: "Close",
         back: "← Back",
-        faceTitle: "Try on mask",
+        faceTitle: "Try on a mask",
         imageTitle: "Discover the object",
         switchCamera: "Switch camera",
     }
@@ -29,7 +29,7 @@ export class ARMenu {
     constructor(arController) {
         this.arController = arController;
 
-        this.languageSelect = document.getElementById("languageSelect");
+        this.languageSelect = document.getElementById("language-select");
 
         this.menu = document.getElementById("ar-menu");
         this.menuTitle = document.getElementById("ar-menu-title");
@@ -51,7 +51,7 @@ export class ARMenu {
         this.faceARCloseButton = document.getElementById("face-ar-close-button");
         this.imageARCloseButton = document.getElementById("image-ar-close-button");
 
-        this.switchCameraButton = document.getElementById("switch-camera-button");
+        this.switchCameraButton = document.getElementById("face-ar-switch-camera-button");
 
         this.bindEvents();
         this.updateLanguage();

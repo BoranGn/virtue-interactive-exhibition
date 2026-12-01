@@ -5,7 +5,7 @@ export const fasnachtInstruments = [
         path: "/models/basel-drum.glb",
 
         imageAR: {
-            targetPath: "/assets/targets/instruments.mind",
+            targetPath: "/targets/instruments.mind",
         },
 
         audio:{
@@ -30,7 +30,7 @@ export const fasnachtInstruments = [
         path: "/models/piccolo.glb",
 
         imageAR: {
-            targetPath: "/assets/targets/instruments.mind",
+            targetPath: "/targets/instruments.mind",
         },
 
         audio:{

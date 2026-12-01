@@ -16,4 +16,8 @@ export class SceneManager {
             this.renderer.render(this.activeScene, this.camera);
         }
     }
+    clearScene() {
+        this.activeScene = null;
+        this.camera = null;
+    }
 }

@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { MindARThree } from "mind-ar/dist/mindar-image-three.prod.js";
-import { loadModel } from "../loaders/ModelLoader.js";
+import {disposeModel, loadModel} from "../utils/ModelUtils.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 export class MindARImageViewer {
@@ -11,17 +11,17 @@ export class MindARImageViewer {
         this.environmentTarget = null;
     }
 
-    async start(modelPath, targetPath = "/targets/fasnacht.mind") {
+    async start(modelPath, imageARSettings) {
         this.mindar = new MindARThree({
             container: this.container,
-            imageTargetSrc: targetPath,
+            imageTargetSrc: imageARSettings.targetPath,
             filterMinCF: 0.0003,
             filterBeta: 0,
             warmupTolerance: 10,
             missTolerance: 15
         });
 
-        const { renderer, scene, camera } = this.mindar;
+        const {renderer, scene, camera} = this.mindar;
 
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -30,8 +30,7 @@ export class MindARImageViewer {
         const pmremGenerator = new THREE.PMREMGenerator(renderer);
         const roomEnvironment = new RoomEnvironment();
 
-        this.environmentTarget =
-            pmremGenerator.fromScene(roomEnvironment);
+        this.environmentTarget = pmremGenerator.fromScene(roomEnvironment);
 
         scene.environment = this.environmentTarget.texture;
         scene.environmentIntensity = 0.6;
@@ -93,28 +92,32 @@ export class MindARImageViewer {
             return;
         }
 
-        const { renderer, scene, video } = this.mindar;
+        const {renderer, scene, video} = this.mindar;
+
 
         renderer.setAnimationLoop(null);
 
         try {
-            if (this.mindar.controller && video?.srcObject) {
+            if (video && video.srcObject) {
                 this.mindar.stop();
             }
         } finally {
-            video?.srcObject?.getTracks().forEach(track => {
-                track.stop();
-            });
+            if (this.model !== null) {
+                disposeModel(this.model, scene.environment);
+            }
+
 
             scene.environment = null;
 
-            this.environmentTarget?.dispose();
-            this.environmentTarget = null;
+            if (this.environmentTarget !== null) {
+                this.environmentTarget.dispose();
+            }
 
             renderer.dispose();
 
             this.container.replaceChildren();
 
+            this.environmentTarget = null;
             this.mindar = null;
             this.model = null;
         }
