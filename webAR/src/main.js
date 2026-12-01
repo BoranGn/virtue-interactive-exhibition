@@ -1,10 +1,11 @@
-import {MediaViewer} from "./viewers/MediaViewer";
-import {NativeARViewer} from "./ar/NativeARViewer";
+import { MediaViewer } from "./viewers/MediaViewer.js";
 
-import {WelcomePage} from "./ui/WelcomePage";
-import {FasnachtCharacterQuiz} from "./ui/stations/FasnachtCharacterQuiz.js";
-import {MusicStation} from "./ui/stations/MusicStation.js";
-import {Explore} from "./ui/stations/Explore";
+import { WelcomePage } from "./ui/WelcomePage.js";
+import { FasnachtCharacterQuiz } from "./ui/stations/FasnachtCharacterQuiz.js";
+import { MusicStation } from "./ui/stations/MusicStation.js";
+import { Explore } from "./ui/stations/Explore.js";
+import { ARController } from "./ar/ARController.js";
+
 
 
 import '@google/model-viewer';
@@ -17,6 +18,8 @@ const welcomePage = document.getElementById("welcome-page");
 const exhibitionPage = document.getElementById("exhibition-page");
 const explorePage = document.getElementById("explore-page");
 
+const arController = new ARController();
+
 
 const params = new URLSearchParams(window.location.search);
 const station = params.get("station");
@@ -25,36 +28,24 @@ welcomePage.hidden = true;
 exhibitionPage.hidden = true;
 explorePage.hidden = true;
 
+
 switch (station) {
     case "masks": {
         exhibitionPage.hidden = false;
 
-        const exhibitionARViewer = new NativeARViewer(
-            "exhibition-ar-model",
-            "exhibition-open-ar-button"
-        );
-
         const exhibitionViewer = new MediaViewer(
-            document.getElementById("exhibition-media-container"),
-            exhibitionARViewer
-        );
+            document.getElementById("exhibition-media-container"));
 
-        new FasnachtCharacterQuiz(exhibitionViewer);
+        new FasnachtCharacterQuiz(exhibitionViewer, arController);
         break;
     }
 
     case "archive": {
         explorePage.hidden = false;
 
-        const exploreARViewer = new NativeARViewer(
-            "explore-ar-model",
-            "explore-open-ar-button"
-        );
 
         const exploreViewer = new MediaViewer(
-            document.getElementById("explore-media-container"),
-            exploreARViewer
-        );
+            document.getElementById("explore-media-container"));
 
         new Explore(exploreViewer);
         break;
@@ -66,17 +57,11 @@ switch (station) {
         document.getElementById("mask-quiz").hidden = true;
         document.getElementById("music-station").hidden = false;
 
-        const exhibitionARViewer = new NativeARViewer(
-            "exhibition-ar-model",
-            "exhibition-open-ar-button"
-        );
 
         const exhibitionViewer = new MediaViewer(
-            document.getElementById("exhibition-media-container"),
-            exhibitionARViewer
-        );
+            document.getElementById("exhibition-media-container"));
 
-        new MusicStation(exhibitionViewer);
+        new MusicStation(exhibitionViewer, arController);
         break;
     }
 
