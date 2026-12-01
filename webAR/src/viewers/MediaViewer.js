@@ -1,27 +1,30 @@
-import {ModelViewer} from "./ModelViewer.js";
-import {showImage} from "./ImageViewer";
-import {showVideo} from "./VideoViewer";
-import {showAudio} from "./AudioViewer";
+import { ModelViewer } from "./ModelViewer.js";
+import { showImage } from "./ImageViewer.js";
+import { showVideo } from "./VideoViewer.js";
+import { showAudio } from "./AudioViewer.js";
 
 export class MediaViewer{
-    constructor(viewer, arViewer){
+
+    constructor(viewer){
         this.viewer = viewer;
-        this.modelViewer = new ModelViewer(this.viewer);
-        this.arViewer = arViewer;
-        this.loadVersion = 0;
+        this.modelViewer = null;
     }
 
     async displayMedia( media) {
-        const version = ++this.loadVersion;
-        this.arViewer.disable();
         switch (media.type) {
             case "SOURCE:MESH":
+
+                if (this.modelViewer===null) {
+                    this.modelViewer = new ModelViewer(this.viewer);
+                }
+
                 this.viewer.replaceChildren(this.modelViewer.renderer.domElement);
+
                 this.modelViewer.resize();
 
                 await this.modelViewer.showScene(media.path);
-                if (version !== this.loadVersion) return;
-                this.arViewer.setModel(media.path);
+
+                this.resumeModel();
                 break;
 
             case "SOURCE:IMAGE":
@@ -38,11 +41,15 @@ export class MediaViewer{
                 throw new Error(`Unsupported media type: ${media.type}`);
         }
     }
-    pause() {
-        this.modelViewer.stopAnimation();
+    pauseModel() {
+        if (this.modelViewer !== null) {
+            this.modelViewer.stopAnimation();
+        }
     }
 
-    resume() {
-        this.modelViewer.animate();
+    resumeModel() {
+        if (this.modelViewer !== null) {
+            this.modelViewer.animate();
+        }
     }
 }
