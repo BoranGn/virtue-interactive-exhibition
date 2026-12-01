@@ -1,8 +1,8 @@
 import * as THREE from "three";
-import { loadModel } from "../loaders/ModelLoader";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { SceneManager } from "../SceneManager";
 import { createControls } from "../controls/Controls";
+import { loadModel, disposeModel } from "../utils/ModelUtils.js";
 
 export class ModelViewer{
     constructor(viewer){
@@ -79,7 +79,7 @@ export class ModelViewer{
         const objectModel = await loadModel(path);
 
         if (this.activeScene !== scene) {
-            this.disposeModel(objectModel);
+            disposeModel(objectModel);
             return;
         }
 
@@ -171,40 +171,14 @@ export class ModelViewer{
         this.stopAnimation();
 
         if (this.modelGroup !== null) {
-            this.modelGroup.removeFromParent();
-            this.disposeModel(this.modelGroup);
+            disposeModel(this.modelGroup, this.environmentMap);
         }
 
         this.modelGroup = null;
         this.activeScene = null;
+
         this.sceneManager.clearScene();
     }
-    disposeModel(model) {
-        model.traverse((object) => {
-            if (!object.isMesh) {
-                return;
-            }
 
-            object.geometry.dispose();
-
-            let materials;
-
-            if (Array.isArray(object.material)) {
-                materials = object.material;
-            } else {
-                materials = [object.material];
-            }
-
-            for (const material of materials) {
-                for (const value of Object.values(material)) {
-                    if (value && value.isTexture && value !== this.environmentMap) {
-                        value.dispose();
-                    }
-                }
-
-                material.dispose();
-            }
-        });
-    }
 
 }
