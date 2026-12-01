@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { MindARThree } from "mind-ar/dist/mindar-face-three.prod.js";
-import { loadModel } from "../../loaders/ModelLoader.js";
+import { loadModel } from "../loaders/ModelLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 export class MindARFaceViewer {
     constructor(container) {
@@ -9,7 +10,7 @@ export class MindARFaceViewer {
         this.model = null;
     }
 
-    async start(modelPath) {
+    async start(modelPath, faceARSettings = {}) {
 
         alert(
             "Secure context: " + window.isSecureContext +
@@ -21,19 +22,25 @@ export class MindARFaceViewer {
 
         const { renderer, scene, camera } = this.mindar;
 
-        const light = new THREE.HemisphereLight(
-            0xffffff,
-            0xbbbbff,
-            2
-        );
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 0.6;
 
-        scene.add(light);
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const roomEnvironment = new RoomEnvironment();
+
+        this.environmentTarget = pmremGenerator.fromScene(roomEnvironment);
+
+        scene.environment = this.environmentTarget.texture;
+        scene.environmentIntensity = 0.5;
+
+        roomEnvironment.dispose();
+        pmremGenerator.dispose();
 
         const anchor = this.mindar.addAnchor(168);
 
         this.model = await loadModel(modelPath);
 
-        this.scaleModel(this.model);
+        this.scaleModel(this.model,faceARSettings);
 
         anchor.group.add(this.model);
 
@@ -44,12 +51,12 @@ export class MindARFaceViewer {
         });
     }
 
-    scaleModel(model) {
+    scaleModel(model,faceARSettings) {
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
 
-        const targetWidth = 1.2;
+        const targetWidth = faceARSettings.targetWidth ?? 1.2;
         const scaleFactor = targetWidth / size.x;
 
         model.scale.multiplyScalar(scaleFactor);
@@ -58,7 +65,9 @@ export class MindARFaceViewer {
             center.multiplyScalar(scaleFactor)
         );
 
-        model.position.z += 0.3;
+        model.position.x += faceARSettings.offsetX ?? 0;
+        model.position.y += faceARSettings.offsetY ?? 0;
+        model.position.z += faceARSettings.offsetZ ?? 0.3;
     }
     switchCamera() {
         if (!this.mindar) {
@@ -75,6 +84,11 @@ export class MindARFaceViewer {
 
         this.mindar.renderer.setAnimationLoop(null);
         this.mindar.stop();
+
+        this.mindar.scene.environment = null;
+        this.environmentTarget?.dispose();
+        this.environmentTarget = null;
+
         this.mindar.renderer.dispose();
 
         this.container.replaceChildren();
