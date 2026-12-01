@@ -51,12 +51,14 @@
         <p id="welcome-description"></p>
 
         <nav class="station-navigation">
+
             <a id="masks-link" href="?station=masks"></a>
 
             <a id="music-link" href="?station=music"></a>
 
             <a id="archive-link" href="?station=archive"></a>
         </nav>
+
     </section>
 
     <!-- Exhibition page -->
@@ -78,6 +80,7 @@
                     class="quiz-feedback"
                     aria-live="polite">
             </p>
+
             <div class="object-navigation">
 
                 <button id="quiz-previous-button"
@@ -94,9 +97,9 @@
         <article id="music-station" class="exhibit-card" hidden>
 
             <h2 id="music-title"></h2>
-
             <p id="music-instructions"></p>
 
+            <!-- Music styles -->
             <section class="music-section">
 
                 <h3 id="music-styles-title" class="music-section-title"></h3>
@@ -106,7 +109,6 @@
                     <div class="music-card">
 
                         <h4 id="clique-title"></h4>
-
                         <p id="clique-description"></p>
 
                         <button id="clique-listen-button" type="button"></button>
@@ -116,7 +118,6 @@
                     <div class="music-card">
 
                         <h4 id="guggen-title"></h4>
-
                         <p id="guggen-description"></p>
 
                         <button id="guggen-listen-button" type="button"></button>
@@ -127,7 +128,7 @@
 
             </section>
 
-            <!-- Music styles -->
+            <!-- Instruments -->
             <section class="music-section">
 
                 <h3 id="music-instruments-title" class="music-section-title"></h3>
@@ -174,7 +175,7 @@
 
         </article>
 
-        <!-- Fullscreen viewer for stations 1 and 2 -->
+        <!-- exhibition media viewer -->
         <article
                 id="exhibition-viewer"
                 class="fullscreen-viewer"
@@ -218,10 +219,11 @@
 
                 <button id="exhibition-previous-button" type="button"></button>
 
-                <button id="exhibition-open-ar-button" type="button"></button>
-
-                <button id="exhibition-face-ar-button" type="button" hidden>
-                    Face AR
+                <button id="exhibition-open-ar-button"
+                        type="button"
+                        aria-haspopup="dialog"
+                        aria-controls="ar-menu"
+                        hidden>
                 </button>
 
                 <button id="exhibition-next-button" type="button"></button>
@@ -263,7 +265,9 @@
             <span id="explore-object-counter"> </span>
 
             <div class="viewer-container">
+
                 <div id="explore-media-container"></div>
+
             </div>
 
             <div class="object-navigation">
@@ -273,10 +277,6 @@
                         type="button">
                 </button>
 
-                <button
-                        id="explore-open-ar-button"
-                        type="button">
-                </button>
 
                 <button id="explore-next-button"
                         type="button">
@@ -289,30 +289,152 @@
     </section>
 </main>
 
-<!-- AR components -->
+<!-- AR selection menu -->
+<dialog
+        id="ar-menu"
+        class="ar-menu"
+        aria-labelledby="ar-menu-title">
+
+    <div class="ar-menu-handle"></div>
+
+    <div class="ar-menu-header">
+
+        <h2 id="ar-menu-title"></h2>
+
+        <button
+                id="ar-menu-close-button"
+                class="ar-menu-close-button"
+                type="button"
+                aria-label="Close">
+
+            <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    aria-hidden="true">
+
+                <path d="M6 6l12 12M18 6L6 18"/>
+
+            </svg>
+
+        </button>
+
+    </div>
+
+    <div class="ar-menu-options">
+
+        <!-- Face AR option -->
+        <button
+                id="ar-menu-face-button"
+                class="ar-menu-option"
+                type="button"
+                hidden>
+
+            <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+
+                <path d="M4 8V5a1 1 0 0 1 1-1h3"/>
+                <path d="M16 4h3a1 1 0 0 1 1 1v3"/>
+                <path d="M20 16v3a1 1 0 0 1-1 1h-3"/>
+                <path d="M8 20H5a1 1 0 0 1-1-1v-3"/>
+                <path d="M9 10h.01M15 10h.01"/>
+                <path d="M9 15q3 3 6 0"/>
+                <path d="M12 10v3"/>
+
+            </svg>
+
+            <span id="ar-menu-face-label"></span>
+
+        </button>
+
+        <!-- Image AR option -->
+        <button
+                id="ar-menu-image-button"
+                class="ar-menu-option"
+                type="button"
+                hidden>
+
+            <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+
+                <rect
+                        x="3"
+                        y="3"
+                        width="18"
+                        height="18"
+                        rx="2"
+                />
+
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+
+                <path d="M21 15l-5-5L5 21"/>
+
+            </svg>
+
+            <span id="ar-menu-image-label"></span>
+
+        </button>
+
+        <!-- Native AR option -->
+        <button
+                id="ar-menu-room-button"
+                class="ar-menu-option"
+                type="button"
+                hidden>
+
+            <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+
+                <path d="M12 3l9 5v8l-9 5-9-5V8z"/>
+                <path d="M3 8l9 5 9-5"/>
+                <path d="M12 13v8"/>
+
+            </svg>
+
+            <span id="ar-menu-room-label"></span>
+
+        </button>
+
+    </div>
+
+</dialog>
+
+<!-- Native AR viewer -->
 <model-viewer
         id="exhibition-ar-model"
         class="ar-model"
         ar
-        ar-modes="webxr scene-viewer quick-look "
+        ar-modes="quick-look "
         alt="3D model in augmented reality">
-</model-viewer>
-
-<model-viewer
-        id="explore-ar-model"
-        class="ar-model"
-        ar
-        ar-modes="webxr scene-viewer quick-look "
-        alt="3D model from the collection in augmented reality">
 </model-viewer>
 
 <!-- MindAR face tracking viewer -->
 <section id="face-ar-viewer" class="fullscreen-viewer" hidden>
 
     <div class="viewer-toolbar">
-        <h2 id="face-ar-title" class="viewer-title">
-            Larve anprobieren
-        </h2>
+
+        <h2 id="face-ar-title" class="viewer-title"></h2>
+
         <button
                 id="face-ar-switch-camera-button"
                 type="button"
@@ -327,9 +449,27 @@
     </div>
 
     <div class="object-navigation">
-        <button id="face-ar-close-button" type="button">
-            ← Zurück
-        </button>
+
+        <button id="face-ar-close-button" type="button"></button>
+
+    </div>
+
+</section>
+<!-- MindAR image tracking viewer -->
+<section id="image-ar-viewer"
+         class="fullscreen-viewer"
+         hidden>
+
+    <div class="viewer-toolbar">
+        <h2 id="image-ar-title" class="viewer-title"></h2>
+    </div>
+
+    <div class="viewer-container">
+        <div id="image-ar-container"></div>
+    </div>
+
+    <div class="object-navigation">
+        <button id="image-ar-close-button" type="button"></button>
     </div>
 
 </section>
