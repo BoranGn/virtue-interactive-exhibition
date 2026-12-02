@@ -9,47 +9,57 @@ export class MindARFaceViewer {
         this.mindar = null;
         this.model = null;
         this.environmentTarget = null;
+        this.anchor = null;
 
     }
 
     async start(modelPath, faceARSettings = {}) {
+        this.container.classList.add("is-loading");
 
-        this.mindar = new MindARThree({
-            container: this.container
-        });
+        try {
+        if (this.mindar === null) {
+            this.mindar = new MindARThree({
+                container: this.container
+            });
 
-        const { renderer, scene, camera } = this.mindar;
+            const {renderer, scene} = this.mindar;
 
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.6;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
-        const pmremGenerator = new THREE.PMREMGenerator(renderer);
-        const roomEnvironment = new RoomEnvironment();
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 0.6;
 
-        this.environmentTarget = pmremGenerator.fromScene(roomEnvironment);
+            const pmremGenerator = new THREE.PMREMGenerator(renderer);
+            const roomEnvironment = new RoomEnvironment();
 
-        scene.environment = this.environmentTarget.texture;
-        scene.environmentIntensity = 0.5;
+            this.environmentTarget = pmremGenerator.fromScene(roomEnvironment);
 
-        roomEnvironment.dispose();
-        pmremGenerator.dispose();
+            scene.environment = this.environmentTarget.texture;
+            scene.environmentIntensity = 0.5;
 
-        const anchor = this.mindar.addAnchor(168);
+            roomEnvironment.dispose();
+            pmremGenerator.dispose();
+
+            this.anchor = this.mindar.addAnchor(168);
+        }
+
+        const {renderer, scene, camera} = this.mindar;
 
         this.model = await loadModel(modelPath);
-
-        this.scaleModel(this.model,faceARSettings);
-
-        anchor.group.add(this.model);
+        this.scaleModel(this.model, faceARSettings);
+        this.anchor.group.add(this.model);
 
         await this.mindar.start();
 
         renderer.setAnimationLoop(() => {
             renderer.render(scene, camera);
         });
+        } finally {
+            this.container.classList.remove("is-loading");
+        }
     }
 
-    scaleModel(model,faceARSettings) {
+    scaleModel(model, faceARSettings) {
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
@@ -67,6 +77,7 @@ export class MindARFaceViewer {
         model.position.y += faceARSettings.offsetY ?? 0;
         model.position.z += faceARSettings.offsetZ ?? 0.3;
     }
+
     switchCamera() {
         if (!this.mindar) {
             return;
@@ -80,7 +91,7 @@ export class MindARFaceViewer {
             return;
         }
 
-        const { renderer, scene, video } = this.mindar;
+        const {renderer, scene, video} = this.mindar;
 
 
         renderer.setAnimationLoop(null);
@@ -92,22 +103,13 @@ export class MindARFaceViewer {
         } finally {
             if (this.model !== null) {
                 disposeModel(this.model, scene.environment);
+                this.model = null;
+
             }
+            this.anchor.group.visible = false;
+            renderer.setAnimationLoop(null);
+            renderer.clear();
 
-
-            scene.environment = null;
-
-            if (this.environmentTarget !== null) {
-                this.environmentTarget.dispose();
-            }
-
-            renderer.dispose();
-
-            this.container.replaceChildren();
-
-            this.environmentTarget = null;
-            this.mindar = null;
-            this.model = null;
         }
     }
 }

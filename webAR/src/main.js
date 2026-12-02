@@ -11,7 +11,7 @@ import { Explore } from "./ui/stations/Explore.js";
 import '@google/model-viewer';
 import * as THREE from "three";
 
-THREE.Cache.enabled = true;
+THREE.Cache.enabled = false;
 
 
 const welcomePage = document.getElementById("welcome-page");

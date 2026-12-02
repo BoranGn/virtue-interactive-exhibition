@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { MindARThree } from "mind-ar/dist/mindar-image-three.prod.js";
+import {MindARThree} from "mind-ar/dist/mindar-image-three.prod.js";
 import {disposeModel, loadModel} from "../utils/ModelUtils.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import {RoomEnvironment} from "three/addons/environments/RoomEnvironment.js";
 
 export class MindARImageViewer {
     constructor(container) {
@@ -9,58 +9,77 @@ export class MindARImageViewer {
         this.mindar = null;
         this.model = null;
         this.environmentTarget = null;
+        this.anchor = null;
+        this.rotationGroup = null;
     }
 
     async start(modelPath, imageARSettings) {
-        this.mindar = new MindARThree({
-            container: this.container,
-            imageTargetSrc: imageARSettings.targetPath,
-            filterMinCF: 0.0003,
-            filterBeta: 0,
-            warmupTolerance: 10,
-            missTolerance: 15
-        });
+        this.container.classList.add("is-loading");
+        try {
 
-        const {renderer, scene, camera} = this.mindar;
+            if (this.mindar === null) {
+                this.mindar = new MindARThree({
+                    container: this.container,
+                    imageTargetSrc: imageARSettings.targetPath,
+                    uiScanning: "no",
+                    filterMinCF: 0.0003,
+                    filterBeta: 0,
+                    warmupTolerance: 10,
+                    missTolerance: 15
+                });
 
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 0.8;
+                const {renderer, scene} = this.mindar;
 
-        const pmremGenerator = new THREE.PMREMGenerator(renderer);
-        const roomEnvironment = new RoomEnvironment();
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 0.8;
 
-        this.environmentTarget = pmremGenerator.fromScene(roomEnvironment);
+                const pmremGenerator = new THREE.PMREMGenerator(renderer);
+                const roomEnvironment = new RoomEnvironment();
 
-        scene.environment = this.environmentTarget.texture;
-        scene.environmentIntensity = 0.6;
+                this.environmentTarget = pmremGenerator.fromScene(roomEnvironment);
 
-        roomEnvironment.dispose();
-        pmremGenerator.dispose();
+                scene.environment = this.environmentTarget.texture;
+                scene.environmentIntensity = 0.6;
 
-        const anchor = this.mindar.addAnchor(0);
+                roomEnvironment.dispose();
+                pmremGenerator.dispose();
 
-        this.model = await loadModel(modelPath);
+                this.anchor = this.mindar.addAnchor(0);
+            }
 
-        const modelGroup = this.scaleModel(this.model);
+            this.mindar.imageTargetSrc = imageARSettings.targetPath;
 
-        const rotationGroup = new THREE.Group();
+            const {renderer, scene, camera} = this.mindar;
 
-        rotationGroup.add(modelGroup);
-        anchor.group.add(rotationGroup);
+            this.model = await loadModel(modelPath);
 
-        await this.mindar.start();
+            const modelGroup = this.scaleModel(this.model);
 
-        const startTime = performance.now();
+            this.rotationGroup = new THREE.Group();
 
-        renderer.setAnimationLoop(() => {
-            const elapsedTime = (performance.now() - startTime) / 1000;
+            this.rotationGroup.add(modelGroup);
+            this.anchor.group.add(this.rotationGroup);
 
-            rotationGroup.rotation.z = elapsedTime * 0.5;
+            await this.mindar.start();
+
+            const startTime = performance.now();
 
             renderer.render(scene, camera);
-        });
-    }
+
+            renderer.setAnimationLoop(() => {
+                const elapsedTime = (performance.now() - startTime) / 1000;
+                this.rotationGroup.rotation.z = elapsedTime * 0.5;
+                renderer.render(scene, camera);
+            });
+
+        }finally
+            {
+                this.container.classList.remove("is-loading");
+            }
+        }
+
+
 
     scaleModel(model) {
         const box = new THREE.Box3().setFromObject(model);
@@ -91,10 +110,7 @@ export class MindARImageViewer {
         if (!this.mindar) {
             return;
         }
-
         const {renderer, scene, video} = this.mindar;
-
-
         renderer.setAnimationLoop(null);
 
         try {
@@ -102,24 +118,21 @@ export class MindARImageViewer {
                 this.mindar.stop();
             }
         } finally {
-            if (this.model !== null) {
-                disposeModel(this.model, scene.environment);
+            if (this.rotationGroup !== null) {
+                disposeModel(this.rotationGroup, scene.environment);
+                this.rotationGroup = null;
             }
 
 
-            scene.environment = null;
-
-            if (this.environmentTarget !== null) {
-                this.environmentTarget.dispose();
-            }
-
-            renderer.dispose();
-
-            this.container.replaceChildren();
-
-            this.environmentTarget = null;
-            this.mindar = null;
             this.model = null;
+
+            this.anchor.group.visible = false;
+            this.anchor.visible = false;
+
+            renderer.clear();
+
+            this.container.classList.remove("is-loading");
+
         }
     }
 }

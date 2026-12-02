@@ -63,9 +63,16 @@ export class ModelViewer{
             pointerStart = null;
         });
 
+        this.renderer.domElement.addEventListener(
+            "webglcontextlost", () => {
+                console.warn("WebGL context lost. Reloa");
+            }
+        );
+
     }
 
     async showScene(path) {
+        this.currentPath = path;
         const scene = new THREE.Scene();
 
 
@@ -178,6 +185,9 @@ export class ModelViewer{
         this.activeScene = null;
 
         this.sceneManager.clearScene();
+
+        this.renderer.clear();
+
     }
 
 

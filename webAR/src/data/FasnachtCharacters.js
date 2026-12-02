@@ -3,7 +3,7 @@ export const fasnachtCharacters = [
         id: "waggis",
         name: "Waggis",
         type: "SOURCE:MESH",
-        path: "/models/ueli.glb",
+        path: "/models/j.glb",
 
         imageAR: {
             targetPath: "/targets/fasnacht-characters.mind",
@@ -53,7 +53,7 @@ Try to catch them! It's not hard, I swear.`
         id: "alti-dante",
         name: "Alti Dante",
         type: "SOURCE:MESH",
-        path: "/models/ueli.glb",
+        path: "/models/alti-dante.glb",
 
         imageAR: {
             targetPath: "/targets/fasnacht-characters.mind",
@@ -182,7 +182,7 @@ he'd much rather daydream than be here.`
         id: "altfrangg",
         name: "Altfrangg",
         type: "SOURCE:MESH",
-        path: "/models/j.glb",
+        path: "/models/alt-frangg.glb",
         faceAR: {
             targetWidth: 1.4,
             offsetZ: -0.35
@@ -225,7 +225,7 @@ he enjoys these wonderful Fasnacht days.`
         id: "pierrot",
         name: "Pierrot",
         type: "SOURCE:MESH",
-        path: "/models/j.glb",
+        path: "/models/pierrot.glb",
         faceAR: {
             targetWidth: 1.4,
             offsetZ: -0.35

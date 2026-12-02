@@ -16,6 +16,8 @@ export class MediaViewer{
 
         switch (media.type) {
             case "SOURCE:MESH":
+                this.viewer.classList.add("is-loading");
+
 
                 if (this.modelViewer===null) {
                     this.modelViewer = new ModelViewer(this.viewer);
@@ -27,8 +29,11 @@ export class MediaViewer{
 
                 const loaded = await this.modelViewer.showScene(media.path);
 
-                if(loaded){
+                if (loaded) {
+                    this.modelViewer.sceneManager.renderScene();
                     this.resumeModel();
+
+                    this.viewer.classList.remove("is-loading");
                 }
 
                 return loaded;
